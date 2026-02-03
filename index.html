@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Daily quotes and affirmations to inspire and motivate you">
+    <title>Daily Inspirations</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>✨</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .quote-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            position: relative;
+        }
+
+        .quote-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .quote-text {
+            font-size: 1.5em;
+            line-height: 1.6;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .quote-author {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .controls {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .category-select {
+            width: 100%;
+            padding: 15px;
+            font-size: 1em;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .category-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f7fafc;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .notification-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .notification-section h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .time-input {
+            padding: 15px;
+            font-size: 1em;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .notification-status {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .notification-status.active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .install-prompt {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: none;
+            text-align: center;
+        }
+
+        .install-prompt.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .quote-text {
+                font-size: 1.2em;
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .time-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .quote-card {
+                padding: 30px;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ Daily Inspirations</h1>
+            <p>Your daily dose of motivation and wisdom</p>
+        </div>
+
+        <div class="install-prompt" id="installPrompt">
+            <h3>📱 Install This App</h3>
+            <p>Add Daily Inspirations to your home screen for quick access and notifications!</p>
+            <button class="btn btn-primary" id="installBtn" style="margin-top: 15px;">Install App</button>
+        </div>
+
+        <div class="quote-card" id="quoteCard">
+            <button class="favorite-btn" id="favoriteBtn">☆</button>
+            <div class="quote-text" id="quoteText">Loading inspiration...</div>
+            <div class="quote-author" id="quoteAuthor"></div>
+        </div>
+
+        <div class="controls">
+            <select class="category-select" id="categorySelect">
+                <option value="inspirational">Inspirational</option>
+                <option value="motivational">Motivational</option>
+                <option value="success">Success</option>
+                <option value="happiness">Happiness</option>
+                <option value="life">Life</option>
+                <option value="love">Love</option>
+                <option value="wisdom">Wisdom</option>
+                <option value="courage">Courage</option>
+                <option value="change">Change</option>
+                <option value="dreams">Dreams</option>
+                <option value="affirmations">Affirmations</option>
+            </select>
+
+            <div class="button-group">
+                <button class="btn btn-primary" id="newQuoteBtn">New Quote</button>
+                <button class="btn btn-secondary" id="shareBtn">Share</button>
+            </div>
+
+            <div class="notification-section">
+                <h3>⏰ Daily Reminder</h3>
+                <div class="time-inputs">
+                    <input type="time" class="time-input" id="notificationTime" value="09:00">
+                    <select class="time-input" id="frequencySelect">
+                        <option value="daily">Daily</option>
+                        <option value="hourly">Every Hour</option>
+                        <option value="30min">Every 30 Minutes</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="enableNotifications" style="width: 100%;">
+                    Enable Notifications
+                </button>
+                <div class="notification-status" id="notificationStatus">
+                    Notifications are disabled
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with ❤️ for your daily inspiration
+        </div>
+    </div>
+
+    <script src="quotes-database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
